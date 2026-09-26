@@ -5,3 +5,5 @@ export { default as Chessground } from './Chessground.svelte';
 export type { Api } from 'chessground/api';
 export type { Config } from 'chessground/config';
 export type { Key, Piece, Role, Color, File, Rank } from 'chessground/types';
+
+export type { ChessgroundProps } from './chessground-props.js';

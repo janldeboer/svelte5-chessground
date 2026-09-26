@@ -5,7 +5,10 @@ on:
       - 'v*.*.*' # e.g. v1.2.3
 
 jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
   publish:
+    needs: verify
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -16,10 +19,9 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           registry-url: 'https://registry.npmjs.org'
-      - run: rm -rf node_modules package-lock.json
-      - run: npm install
+      - run: npm ci
       - name: Verify tag == package.json version
         run: |
           TAG_VERSION="${GITHUB_REF_NAME#v}"

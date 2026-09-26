@@ -2,3 +2,31 @@
 @import 'chessground/assets/chessground.base.css';
 @import 'chessground/assets/chessground.brown.css';
 @import 'chessground/assets/chessground.cburnett.css';
+
+/* Upstream's fixed pixel offsets misalign labels on small/responsive boards. */
+.cg-wrap coords.files {
+	left: 0;
+	bottom: 0;
+	height: 12.5%;
+	align-items: flex-end;
+}
+
+.cg-wrap coords.files coord {
+	flex: 1 1 0;
+	box-sizing: border-box;
+	text-align: right;
+	padding: 0 2px 2px 0;
+}
+
+.cg-wrap coords.ranks:not(.left) {
+	left: 0;
+	top: 0;
+	width: 12.5%;
+}
+
+.cg-wrap coords.ranks coord {
+	flex: 1 1 0;
+	box-sizing: border-box;
+	transform: none;
+	padding: 2px 0 0 2px;
+}

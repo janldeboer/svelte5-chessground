@@ -14,8 +14,7 @@
 </div>
 
 <style>
-	.container :global(.cg-wrap) {
-		width: 512px;
-		height: 512px;
+	.container {
+		width: min(100%, 512px);
 	}
 </style>

@@ -2,7 +2,7 @@
 	import { Chessground } from '$lib';
 	import type { Api } from 'chessground/api';
 	import type { Key } from 'chessground/types';
-	import { Chess } from 'chess.js';
+	import { Chess, type Square } from 'chess.js';
 
 	let api: Api | undefined = $state();
 	let game = new Chess();
@@ -36,7 +36,7 @@
 
 		for (const file of squares) {
 			for (const rank of ranks) {
-				const square = (file + rank) as Key;
+				const square = (file + rank) as Square;
 				const moves = game.moves({ square, verbose: true });
 				if (moves.length > 0) {
 					dests.set(
@@ -181,59 +181,12 @@
 		}
 	}
 
-	// Initialize legal moves when API is ready (run once)
-	$effect(() => {
-		if (api) {
-			api.set({
-				movable: {
-					free: freeMove,
-					color: freeMove ? 'both' : 'white',
-					dests: freeMove ? undefined : getLegalMoves(),
-					showDests: showDests
-				}
-			});
-		}
+	// Recompute the game's legal destinations after position or mode changes.
+	const legalMoves = $derived.by(() => {
+		fen;
+		return freeMove ? undefined : getLegalMoves();
 	});
-	
-	// Update config when toggles change (but not orientation - that's handled via prop binding)
-	$effect(() => {
-		if (api) {
-			const updates: any = {};
-			
-			// Movement settings
-			updates.movable = {
-				free: freeMove,
-				color: freeMove ? 'both' : (game.turn() === 'w' ? 'white' : 'black'),
-				dests: freeMove ? undefined : getLegalMoves(),
-				showDests: showDests
-			};
-			
-			// Draggable settings (showGhost always enabled)
-			updates.draggable = {
-				enabled: true,
-				showGhost: true
-			};
-			
-			// Highlight settings
-			updates.highlight = {
-				lastMove: highlightLastMove,
-				check: highlightCheck
-			};
-			
-			// Animation settings
-			updates.animation = {
-				enabled: animationEnabled,
-				duration: animationDuration
-			};
-			
-			// Drawable settings
-			updates.drawable = {
-				enabled: drawableEnabled
-			};
-			
-			api.set(updates);
-		}
-	});
+	const turnColor = $derived(fen.split(' ')[1] === 'b' ? 'black' : 'white');
 </script>
 
 <div class="container">
@@ -249,6 +202,11 @@
 					orientation={boardOrientation}
 					check={checkState}
 					{coordinates}
+					{turnColor}
+					movableFree={freeMove}
+					movableColor={freeMove ? 'both' : turnColor}
+					movableDests={legalMoves}
+					movableShowDests={showDests}
 					draggableEnabled={true}
 					draggableShowGhost={true}
 					highlightLastMove={highlightLastMove}
@@ -586,24 +544,6 @@
 		color: #555;
 	}
 
-	.info code {
-		background-color: rgba(0, 0, 0, 0.1);
-		padding: 0.2rem 0.4rem;
-		border-radius: 3px;
-		font-family: monospace;
-	}
 
-	pre {
-		background-color: #2d2d2d;
-		color: #f8f8f2;
-		padding: 1rem;
-		border-radius: 4px;
-		overflow-x: auto;
-	}
 
-	code {
-		font-family: 'Courier New', monospace;
-		font-size: 0.9rem;
-		line-height: 1.5;
-	}
 </style>

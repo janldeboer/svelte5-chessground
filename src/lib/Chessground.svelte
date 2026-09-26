@@ -1,72 +1,74 @@
 <script lang="ts">
-	import { onMount, onDestroy } from 'svelte';
-	import { Chessground as ChessgroundApi } from 'chessground';
-	import type { ChessgroundProps } from './chessground-props';
-	import { buildConfig, buildUpdateConfig } from './config-builder';
+	import { onMount, untrack } from 'svelte';
+	import { Chessground as createChessground } from 'chessground';
+	import { defaults } from 'chessground/state';
+	import type { ChessgroundProps } from './chessground-props.js';
+	import { buildConfig } from './config-builder.js';
+	import { buildUpdateConfig, copyConfig } from './config-update.js';
 
-	let {
-		fen = $bindable(),
-		api = $bindable(),
-		...props
-	}: ChessgroundProps = $props();
-
+	let { fen = $bindable(), api = $bindable(), fit = 'width', class: className, style, ...props }: ChessgroundProps = $props();
 	let boardElement: HTMLDivElement;
 
-	onMount(async () => {
-		// Build the configuration from props
-		const finalConfig = buildConfig({ fen, ...props });
+	// Native HTML attributes/events are lowercase; exclude the lowercase board options.
+	const attributes = $derived(Object.fromEntries(Object.entries(props).filter(([key]) =>
+		key === key.toLowerCase() && !['orientation', 'check', 'coordinates', 'selected'].includes(key)
+	)));
 
-		// Initialize the board
-		api = ChessgroundApi(boardElement, finalConfig);
-	});
+	onMount(() => {
+		const initialDefaults = copyConfig(defaults());
+		let previous = copyConfig(buildConfig({ fen, ...props }));
+		const instance = createChessground(boardElement, copyConfig(previous));
+		api = instance;
 
-	onDestroy(() => {
-		if (api) {
-			api.destroy();
-		}
-	});
+		$effect(() => {
+			const next = copyConfig(buildConfig({ fen, ...props }));
+			const updates = buildUpdateConfig(next, previous, initialDefaults);
+			previous = next;
+			if (!Object.keys(updates).length) return;
+			untrack(() => {
+				instance.set(updates);
+				// These options affect DOM or event bindings, beyond api.set's redraw.
+				if ('viewOnly' in updates) {
+					instance.state.dom.unbind?.();
+					instance.state.dom.unbind = undefined;
+				}
+				if (['viewOnly', 'coordinates', 'coordinatesOnSquares', 'disableContextMenu', 'addPieceZIndex', 'addDimensionsCssVarsTo'].some(key => key in updates)
+					|| updates.drawable?.visible !== undefined || updates.drawable?.enabled !== undefined
+					|| updates.draggable?.enabled !== undefined || updates.draggable?.showGhost !== undefined) {
+					instance.redrawAll();
+				}
+			});
+		});
 
-	// Update board when props change
-	$effect(() => {
-		if (api) {
-			const updates = buildUpdateConfig({ fen, ...props });
-			
-			if (Object.keys(updates).length > 0) {
-				api.set(updates);
-			}
-		}
+		return () => {
+			instance.destroy();
+			if (api === instance) api = undefined;
+		};
 	});
 </script>
 
-<div bind:this={boardElement} class="cg-wrap"></div>
+<div {...attributes} class="chessground {className ?? ''}" class:contain={fit === 'contain'} {style}>
+	<div bind:this={boardElement} class="cg-wrap"></div>
+</div>
 
 <style>
-	.cg-wrap {
-		/* Set minimum size for the board */
-		min-width: 200px;
-		min-height: 200px;
-		
-		/* Default to width-based sizing with max constraints */
+	.chessground {
 		width: 100%;
-		max-width: 100%;
-		
-		/* Use the smaller of available width or height to maintain square */
+		min-width: 0;
+		min-height: 0;
+		align-self: start;
+	}
+	.cg-wrap {
+		width: 100%;
 		height: auto;
-		max-height: 100%;
-		
-		/* Ensure the board is always square */
-		aspect-ratio: 1 / 1;
-		
-		/* Prevent the board from growing beyond its container */
-		contain: layout size;
-		
-		/* Center the board if it's smaller than container */
+		aspect-ratio: 1;
 		margin: 0 auto;
 	}
-	
-	/* In flex containers, constrain size based on available space */
-	:global(*) > .cg-wrap {
-		flex-shrink: 1;
-		flex-grow: 0;
+	.contain {
+		height: 100%;
+		container-type: size;
+	}
+	.contain > .cg-wrap {
+		width: min(100cqw, 100cqh);
 	}
 </style>

@@ -32,10 +32,14 @@
 		"build": "vite build && npm run package",
 		"package": "svelte-kit sync && svelte-package && publint",
 		"prepublishOnly": "npm run package",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check": "npm run package && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"test": "npm run test:unit",
-		"test:unit": "vitest"
+		"test": "npm run test:unit && npm run test:browser",
+		"test:unit": "vitest run",
+		"test:watch": "vitest",
+		"test:browser": "npm run package && playwright test",
+		"test:package": "node scripts/check-package.mjs",
+		"verify": "npm run check && npm run test:unit && npm run build && playwright test && npm run test:package"
 	},
 	"peerDependencies": {
 		"svelte": "^5.0.0"
@@ -44,10 +48,12 @@
 		"chessground": "^9.2.1"
 	},
 	"devDependencies": {
+		"@playwright/test": "^1.61.1",
 		"@sveltejs/adapter-auto": "^7.0.0",
 		"@sveltejs/kit": "^2.47.1",
 		"@sveltejs/package": "^2.3.7",
 		"@sveltejs/vite-plugin-svelte": "^6.2.1",
+		"@types/node": "^22.20.4",
 		"chess.js": "^1.4.0",
 		"publint": "^0.2.12",
 		"svelte": "^5.41.0",
@@ -58,7 +64,7 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/Janldeboer/svelte5-chessground"
+		"url": "git+https://github.com/Janldeboer/svelte5-chessground.git"
 	},
 	"author": "Jan de Boer <contact@jandeboer.de>",
 	"license": "GPL-3.0-or-later"
