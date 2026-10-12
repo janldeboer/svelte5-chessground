@@ -180,10 +180,11 @@ async function expectSquare(page: Page, side: number) {
 		const box = await page.locator('.cg-wrap').boundingBox();
 		return box && [Math.round(box.width), Math.round(box.height)];
 	}).toEqual([side, side]);
-	const board = await page.locator('cg-board').boundingBox();
-	expect(board!.width).toBeGreaterThan(side - 8);
-	expect(board!.width).toBeLessThanOrEqual(side + 1);
-	expect(Math.abs(board!.width - board!.height)).toBeLessThan(1);
+	// Chessground resizes cg-board from its own ResizeObserver, a frame after the wrapper.
+	await expect.poll(async () => {
+		const board = await page.locator('cg-board').boundingBox();
+		return !!board && board.width > side - 8 && board.width <= side + 1 && Math.abs(board.width - board.height) < 1;
+	}).toBe(true);
 }
 
 test('fits containers smaller than 200px', async ({ page }) => {
