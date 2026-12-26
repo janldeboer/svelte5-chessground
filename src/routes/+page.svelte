@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Chessground } from '$lib';
+	import { Chessground } from '../lib/index.js';
 	import type { Api } from 'chessground/api';
 	import type { Key } from 'chessground/types';
 	import { Chess, type Square } from 'chess.js';

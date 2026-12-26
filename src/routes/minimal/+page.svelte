@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Chessground } from '$lib';
+	import { Chessground } from '../../lib/index.js';
 	import type { Key } from 'chessground/types';
 
 	let fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';

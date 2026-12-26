@@ -77,7 +77,7 @@ The component is safe to server-render: Chessground is instantiated only on moun
 
 ## Development and verification
 
-Use Node 22.12+ (or another Node version supported by Vite).
+Use Node 22.17+ (or another Node version supported by Vite).
 
 ```bash
 npm ci

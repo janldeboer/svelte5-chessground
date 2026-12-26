@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Chessground } from '$lib';
+	import { Chessground } from '../../lib/index.js';
 	let width = $state(480);
 	let height = $state(240);
 	let fit = $state<'width' | 'contain'>('contain');
